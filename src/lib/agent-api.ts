@@ -1,9 +1,9 @@
 /**
  * MeshSync agent API client (browser side).
  *
- * All requests go through the sandbox gateway as RELATIVE URLs with the target
- * agent port carried in the `XTransformPort` query parameter, exactly as
- * required by the deployment gateway (Caddy). Never an absolute URL.
+ * Every request goes straight to the selected agent at
+ * `http://<window.location.hostname>:<port>` — the agent enables CORS for
+ * exactly this purpose, so the console never needs a proxy of its own.
  */
 
 import type {
@@ -55,7 +55,7 @@ export class AgentError extends Error {
   }
 }
 
-/** The agent could not be reached at all (offline, gateway 502, timeout). */
+/** The agent could not be reached at all (offline, refused, timeout). */
 export class AgentUnreachableError extends Error {
   readonly port: number;
 
@@ -84,11 +84,23 @@ export function isUnreachableError(err: unknown): err is AgentUnreachableError {
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
-/** Builds the gateway-relative URL for an agent request. */
+/** Hostname the agent is reached on: same host the console was served from. */
+function agentHostname(): string {
+  if (typeof window !== "undefined" && window.location.hostname) {
+    return window.location.hostname;
+  }
+  return "127.0.0.1";
+}
+
+/** Base origin (scheme + host + port) of one agent. */
+export function agentOrigin(port: number): string {
+  return `http://${agentHostname()}:${port}`;
+}
+
+/** Builds the absolute URL for an agent request. */
 export function buildAgentUrl(port: number, path: string): string {
   const p = path.startsWith("/") ? path : `/${path}`;
-  const sep = p.includes("?") ? "&" : "?";
-  return `${p}${sep}XTransformPort=${port}`;
+  return `${agentOrigin(port)}${p}`;
 }
 
 interface AgentFetchInit extends RequestInit {
@@ -96,9 +108,8 @@ interface AgentFetchInit extends RequestInit {
 }
 
 /**
- * Base function for every agent call. Appends `?XTransformPort=${port}`
- * (merging with any existing query), applies a 15s AbortController timeout and
- * parses the agent error envelope into a typed AgentError.
+ * Base function for every agent call. Applies a 15s AbortController timeout
+ * and parses the agent error envelope into a typed AgentError.
  */
 export async function agentFetch<T>(
   port: number,
@@ -152,7 +163,7 @@ export async function agentFetch<T>(
       );
     }
 
-    // Gateway / non-agent failure (e.g. 502 while the agent is down).
+    // Non-agent failure (e.g. a proxy 502 while the agent is down).
     throw new AgentUnreachableError(port, `HTTP ${res.status}`);
   } catch (err) {
     if (err instanceof AgentError || err instanceof AgentUnreachableError) {
@@ -276,14 +287,14 @@ export function fileDetail(
   return agentFetch<FileDetail>(port, `/api/v1/files/detail?${params.toString()}`);
 }
 
-/** URL for downloading a file's real content through the gateway. */
+/** URL for downloading a file's real content from the agent. */
 export function fileContentUrl(
   port: number,
   folderId: number,
   path: string
 ): string {
   const params = new URLSearchParams({ folder: String(folderId), path });
-  return `/api/v1/files/content?${params.toString()}&XTransformPort=${port}`;
+  return buildAgentUrl(port, `/api/v1/files/content?${params.toString()}`);
 }
 
 export function createFile(

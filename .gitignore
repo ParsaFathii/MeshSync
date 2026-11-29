@@ -60,18 +60,9 @@ flutter/.flutter-plugins
 flutter/.flutter-plugins-dependencies
 flutter/.metadata
 
-# Sandbox development harness artifacts (not product code)
-tool-results/
-upload/
-download/
-skills/
-examples/
-/tests/
-.zscripts/
+# local run state, logs and build output
 agent-*.log
 .runtime/
-agent-ctx/
-worklog.md
 dist/
 
 # OS / editor

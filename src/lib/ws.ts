@@ -3,8 +3,8 @@
 /**
  * MeshSync live event stream.
  *
- * One WebSocket per selected agent through the gateway
- * (`/api/v1/events/ws?XTransformPort={port}`), pushing frames into the
+ * One WebSocket per selected agent, opened directly against the agent
+ * (`ws://<host>:{port}/api/v1/events/ws`), pushing frames into the
  * TanStack Query caches. Auto-reconnects with exponential backoff (1s → 30s
  * cap), sends a client ping every 25s and invalidates all queries on
  * (re)connect so stale WS state is never treated as authoritative.
@@ -29,7 +29,7 @@ const BACKOFF_CAP_MS = 30_000;
 
 function wsUrl(port: number): string {
   const proto = window.location.protocol === "https:" ? "wss" : "ws";
-  return `${proto}://${window.location.host}/api/v1/events/ws?XTransformPort=${port}`;
+  return `${proto}://${window.location.hostname}:${port}/api/v1/events/ws`;
 }
 
 /**

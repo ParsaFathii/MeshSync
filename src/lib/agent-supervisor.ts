@@ -6,9 +6,9 @@ import path from "node:path";
 /**
  * Dev-only supervisor that keeps the two local MeshSync agents
  * (mesh-alpha 3040/4040, mesh-beta 3041/4041) running as child processes
- * of the Next.js server. In this sandbox only platform-anchored processes
- * survive; hosting the agents under the dev server keeps them alive and
- * lets the console self-heal them after any dev-server restart.
+ * of the Next.js dev server, so `bun run dev` is the only command needed
+ * to bring the whole demo up and the console can self-heal the agents after
+ * a dev-server restart.
  *
  * Everything is idempotent: a health check precedes every spawn, and an
  * in-process guard prevents double spawning. Missing binaries are tolerated
