@@ -321,8 +321,8 @@ curl -s -X POST http://127.0.0.1:3040/api/v1/sync/run \
   -H 'Content-Type: application/json' -d '{"peer":"<B-PEER-ID>","folder":1}'
 ```
 
-Behind the sandbox gateway (port 81), every request carries the target port
-as a query parameter instead: `GET /api/v1/peers?XTransformPort=3040`.
+Each agent binds `127.0.0.1` by default; every example above is a plain
+request to that local port.
 
 ## Usage
 
@@ -353,8 +353,9 @@ Conflicts, Activity, and Settings.
   reconnect — stale WS state is never trusted.
 - Bilingual: English and Persian (فارسی) with automatic RTL layout, plus a
   dark theme. Preferences persist per browser.
-- Registers agent endpoints (Prisma/SQLite-backed) and proxies agent traffic
-  through the gateway.
+- Registers agent endpoints (Prisma/SQLite-backed) and talks to each agent's
+  REST + WebSocket API directly from the browser (the agent enables CORS for
+  exactly this).
 
 ```sh
 bun install
@@ -411,7 +412,7 @@ pre-release gate, `scripts/build-all.sh` builds agent + native worker, and
 
 ## Performance notes
 
-Qualitative, code-derived — no fabricated numbers:
+What the implementation does, qualitatively:
 
 - Local rescans skip re-hashing when size and mtime are unchanged, so steady
   state is a directory walk, not a full re-hash.
@@ -422,8 +423,8 @@ Qualitative, code-derived — no fabricated numbers:
   frames every 8th chunk), so a fast transfer cannot flood the event stream.
 - The bandwidth limiter applies at chunk granularity, which keeps the cap
   predictable without starving small transfers.
-- Measured behavior of any specific workload should be benchmarked on your
-  own hardware; the repo deliberately ships no invented benchmark figures.
+- Real throughput depends on the disks and network involved, so benchmark
+  your own workload before relying on any figure for capacity planning.
 
 ## Troubleshooting
 
@@ -455,8 +456,8 @@ Qualitative, code-derived — no fabricated numbers:
 - The peer TCP listener binds `0.0.0.0` — restrict access at the firewall if
   untrusted devices share the LAN (the TLS/pinning layer still gates trust).
 - `REMOTE_ONLY` healing is one-directional: a rebuilt *remote* database is
-  healed by pushes; a rebuilt *local* one pulls, but files present only in
-  the local index without history are re-pushed rather than deduplicated.
+  healed by pushes; a rebuilt *local* one pulls, but files present only in the
+  local index without history are re-pushed rather than deduplicated.
 - No selective sync patterns (include/exclude globs) yet; folder granularity
   only.
 
