@@ -6,14 +6,12 @@ consumers of this API. All state (peers, folders, file index, transfers,
 conflicts, events) is owned by the agent and persisted in its local SQLite
 database.
 
-* Base URL (local): `http://127.0.0.1:{apiPort}`
+* Base URL: `http://127.0.0.1:<api-port>` — the agent binds localhost by
+  default and answers cross-origin requests from the web console.
 * Content type: `application/json` unless noted otherwise
 * All timestamps are RFC 3339 UTC strings
 * All hashes are lowercase hex SHA-256 strings
 * Ports: API `3040` (device A) / `3041` (device B); peer TCP `4040` / `4041`
-
-Through the sandbox gateway every request must append the target port as the
-`XTransformPort` query parameter, e.g. `GET /api/v1/device?XTransformPort=3040`.
 
 ## Error format
 
@@ -154,7 +152,7 @@ Response: `{ "found": [ { "peerId": "...", "name": "...", "address": "127.0.0.1:
     {
       "id": 1,
       "name": "Documents",
-      "path": "/home/z/meshsync/shared-a",
+      "path": "/home/you/meshsync/shared-a",
       "fileCount": 12,
       "totalBytes": 1234567,
       "lastScanAt": "2026-10-08T09:15:02Z"
@@ -168,7 +166,7 @@ shared folder with the same name.
 
 ### POST /api/v1/shared-folders
 
-Body: `{ "name": "Documents", "path": "/home/z/meshsync/shared-a" }`
+Body: `{ "name": "Documents", "path": "/home/you/meshsync/shared-a" }`
 
 The path must be an existing absolute directory. Response: `{ "folder": { ... } }`
 
@@ -446,8 +444,8 @@ Newest events last (ascending by id). Shape:
 
 ### GET /api/v1/events/ws — WebSocket event stream
 
-Upgrade: `GET /api/v1/events/ws` (through the gateway:
-`ws(s)://<host>/api/v1/events/ws?XTransformPort=3040`).
+Upgrade: `GET /api/v1/events/ws`, i.e.
+`ws://127.0.0.1:3040/api/v1/events/ws` for the default device-A port.
 
 Server → client messages (one JSON object per frame):
 

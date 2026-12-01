@@ -9,8 +9,8 @@
 - نوع محتوا: `application/json` مگر خلافش گفته شود.
 - زمان‌ها: رشتهٔ RFC 3339 در UTC. هش‌ها: hex کوچکِ SHA-256.
 - پورت‌ها: API یعنی `3040`/`3041`؛ peer یعنی TCP `4040`/`4041`.
-- در محیط سندباکس، هر درخواست پورت مقصد را به‌صورت پارامتر کوئری
-  می‌گیرد: `GET /api/v1/device?XTransformPort=3040`.
+- آدرس پایه: `http://127.0.0.1:<پورت-api>` — ایجنت به‌طور پیش‌فرض روی
+  localhost گوش می‌دهد و درخواست‌های cross-origin کنسول وب را می‌پذیرد.
 
 ## قالب خطا
 
@@ -151,8 +151,8 @@
 - `GET /api/v1/events?sinceEventId=0&limit=100` — رویدادها صعودی بر اساس
   شناسه (جدیدترین آخر). هر رویداد: `id`، `type`، `severity`، `message`،
   `data`، `ts`.
-- `GET /api/v1/events/ws` — استریم رویداد WebSocket (از گیت‌وی:
-  `ws(s)://<host>/api/v1/events/ws?XTransformPort=3040`).
+- `GET /api/v1/events/ws` — استریم رویداد WebSocket؛ مثلاً
+  `ws://127.0.0.1:3040/api/v1/events/ws` برای پورت پیش‌فرض دستگاه A.
 
 فریم‌های سرور → کلاینت (یک شیء JSON در هر فریم):
 

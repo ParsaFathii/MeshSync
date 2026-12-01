@@ -96,8 +96,8 @@ semantic versioning. Release dates are filled in when each tag is cut.
   layout (`dir` switching), plus dark mode; per-browser preference
   persistence via a Prisma/SQLite-backed prefs API.
 - Agent endpoint registry backed by Prisma (SQLite): register agents by
-  label and port; requests proxy through the gateway with the
-  `XTransformPort` query parameter.
+  label and port; the console talks to each agent's API directly from the
+  browser (CORS is enabled on the agent).
 
 ### Security
 - Agent traffic remains localhost-bound; the console never holds agent

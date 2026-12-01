@@ -109,9 +109,8 @@ appear in `GET /api/v1/conflicts` and resolve it with `KEEP_LOCAL`,
   `scripts/run-agents.sh` (starts/stops the two agents with state under
   `.runtime/`) and `scripts/demo-sync.sh` (pairs, shares folders, syncs, and
   verifies transferred hashes — prints PASS/FAIL).
-- Behind the sandbox gateway (port 81) every request carries the target
-  port as a query parameter instead:
-  `curl -s "http://<host>:81/api/v1/peers?XTransformPort=3040"`.
+- Every request above goes straight to the agent's local port
+  (`http://127.0.0.1:3040` or `:3041`).
 - The web console offers the same flow visually: `bun run dev`, open
   <http://localhost:3000>, register endpoints 3040 and 3041.
 - Optional: build the C++ hashing worker (`cd native/cpp && make`) and pass

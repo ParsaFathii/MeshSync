@@ -456,8 +456,8 @@ What the implementation does, qualitatively:
 - The peer TCP listener binds `0.0.0.0` — restrict access at the firewall if
   untrusted devices share the LAN (the TLS/pinning layer still gates trust).
 - `REMOTE_ONLY` healing is one-directional: a rebuilt *remote* database is
-  healed by pushes; a rebuilt *local* one pulls, but files present only in the
-  local index without history are re-pushed rather than deduplicated.
+  healed by pushes; a rebuilt *local* one pulls, but files present only in
+  the local index without history are re-pushed rather than deduplicated.
 - No selective sync patterns (include/exclude globs) yet; folder granularity
   only.
 

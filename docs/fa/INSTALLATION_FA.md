@@ -122,9 +122,8 @@ flutter run
 [USER_GUIDE_FA.md](USER_GUIDE_FA.md) و
 [QUICKSTART.md](../QUICKSTART.md) آمده است.
 
-نکتهٔ گیت‌وی: در محیط سندباکس، هر درخواست به‌جای پورت مستقیم، با پارامتر
-کوئری به گیت‌وی (پورت ۸۱) می‌رود:
+هر درخواست مستقیماً به پورت محلی ایجنت می‌رود:
 
 ```sh
-curl -s "http://<host>:81/api/v1/peers?XTransformPort=3040"
+curl -s "http://127.0.0.1:3040/api/v1/peers"
 ```

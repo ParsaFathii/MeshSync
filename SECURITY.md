@@ -93,7 +93,7 @@ Peer connections are **TLS 1.3** over TCP with self-signed certificates:
 - **CORS.** `Access-Control-Allow-Origin: *` with the standard
   methods/headers, and the WS upgrader accepts any origin. This is safe in
   the default localhost deployment and is what lets the web console (served
-  from a different port/gateway origin) drive the agent. **If you bind the
+  from a different port) drive the agent. **If you bind the
   API to a LAN interface, set a token** — otherwise any web page you visit
   could reach the unauthenticated API from a browser on that LAN. Origin
   allow-lists are a deliberate non-goal for the local-agent deployment
