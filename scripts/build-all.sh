@@ -6,22 +6,21 @@
 #   * Native worker-> native/cpp/bin/meshsync-native (via make -C native/cpp;
 #                      skipped with a warning while the engine has not landed)
 #
-# The Go toolchain is resolved as /home/z/opt/go/bin/go when present (sandbox
-# location), otherwise `go` from PATH (portable machines / CI).
+# The Go toolchain is taken from $GO_BIN when set, otherwise `go` from PATH.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # --- toolchain resolution ------------------------------------------------
-GO_BIN=""
-if [ -x /home/z/opt/go/bin/go ]; then
-    GO_BIN=/home/z/opt/go/bin/go
+GO_BIN="${GO_BIN:-}"
+if [ -n "$GO_BIN" ] && [ -x "$GO_BIN" ]; then
+    :
 elif command -v go >/dev/null 2>&1; then
     GO_BIN="$(command -v go)"
 else
     cat >&2 <<'EOF'
 build-all.sh: no Go toolchain found.
-Looked for: /home/z/opt/go/bin/go, then `go` in PATH.
+Looked for: $GO_BIN, then `go` in PATH.
 Install Go (https://go.dev/dl/) or set it up and re-run.
 EOF
     exit 1

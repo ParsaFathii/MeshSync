@@ -1,10 +1,7 @@
 /// HTTP client for the MeshSync agent API v1 (docs/API.md).
 ///
 /// Design rules:
-/// * Talks DIRECTLY to the agent at `http://{host}:{port}` (no gateway). If
-///   [viaGateway] is set, every request — including the WebSocket URL — also
-///   carries `XTransformPort={port}` as a query parameter for deployments
-///   that front agents with the routing gateway.
+/// * Talks DIRECTLY to the agent at `http://{host}:{port}`.
 /// * Every non-2xx response uses the agent error envelope
 ///   `{"error":{"code","message"}}` → [AgentApiException].
 /// * Network-level failures (refused, reset, timeout, non-JSON garbage) →
@@ -68,7 +65,6 @@ class AgentApi {
   AgentApi({
     required this.host,
     required this.port,
-    this.viaGateway = false,
     this.token,
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
@@ -79,10 +75,6 @@ class AgentApi {
 
   /// Agent API port (3040 / 3041 in the reference deployment).
   final int port;
-
-  /// When true, `XTransformPort={port}` is appended to every URL for
-  /// gateway-fronted deployments. Direct LAN usage keeps this false.
-  final bool viaGateway;
 
   /// Optional bearer token for agents configured with `--api-token`.
   /// In-memory only, never persisted, never logged.
@@ -98,11 +90,7 @@ class AgentApi {
   String get httpAuthority => '$host:$port';
 
   /// URL of the WebSocket event stream (GET /api/v1/events/ws).
-  String webSocketUrl() {
-    final base = 'ws://$host:$port/api/v1/events/ws';
-    if (!viaGateway) return base;
-    return '$base?XTransformPort=$port';
-  }
+  String webSocketUrl() => 'ws://$host:$port/api/v1/events/ws';
 
   Map<String, String> _headers({bool json = false}) {
     final h = <String, String>{};
@@ -116,7 +104,6 @@ class AgentApi {
   String _url(String path, [Map<String, String>? query]) {
     var p = path.startsWith('/') ? path : '/$path';
     final q = Map<String, String>.of(query ?? const <String, String>{});
-    if (viaGateway) q['XTransformPort'] = '$port';
     if (q.isNotEmpty) {
       final sep = p.contains('?') ? '&' : '?';
       p = '$p$sep${q.entries.map((e) => '${e.key}=${e.value}').join('&')}';

@@ -20,14 +20,16 @@ fail() { printf 'FAIL  %s\n' "$*"; FAILURES=$((FAILURES + 1)); }
 
 # --- Go agent ---------------------------------------------------------------
 run_go() {
-    local go_bin=""
-    if [ -x /home/z/opt/go/bin/go ]; then
-        go_bin=/home/z/opt/go/bin/go
+    local go_bin="${GO_BIN:-}"
+    if [ -n "$go_bin" ] && [ -x "$go_bin" ]; then
+        :
     elif command -v go >/dev/null 2>&1; then
         go_bin="$(command -v go)"
+    else
+        go_bin=""
     fi
     if [ -z "$go_bin" ]; then
-        warn "no Go toolchain found (checked /home/z/opt/go/bin/go and PATH) — skipping Go checks"
+        warn "no Go toolchain found (checked \$GO_BIN and PATH) — skipping Go checks"
         return 0
     fi
     if [ ! -f "$ROOT/agent/go.mod" ]; then

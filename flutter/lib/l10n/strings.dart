@@ -159,7 +159,7 @@ class AppStrings {
   String get folderNameLabel => _fa ? 'نام پوشه' : 'Folder name';
   String get folderNameHint => _fa ? 'مثلاً Documents — روی هر دو دستگاه یکسان' : 'e.g. Documents — must match on both devices';
   String get folderPathLabel => _fa ? 'مسیر مطلق پوشه' : 'Absolute folder path';
-  String get folderPathHint => _fa ? 'مثلاً /home/z/meshsync/shared' : 'e.g. /home/z/meshsync/shared';
+  String get folderPathHint => _fa ? 'مثلاً /home/you/meshsync/shared' : 'e.g. /home/you/meshsync/shared';
   String get rescan => _fa ? 'اسکن مجدد' : 'Rescan';
   String get removeFolder => _fa ? 'حذف پوشه' : 'Remove folder';
   String get confirmRemoveFolderBody => _fa

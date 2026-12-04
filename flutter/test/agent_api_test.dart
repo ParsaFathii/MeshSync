@@ -47,10 +47,9 @@ void main() {
     await server.close(force: true);
   });
 
-  AgentApi apiFor({bool viaGateway = false, String? token}) => AgentApi(
+  AgentApi apiFor({String? token}) => AgentApi(
         host: '127.0.0.1',
         port: server.port,
-        viaGateway: viaGateway,
         token: token,
         timeout: const Duration(seconds: 2),
       );
@@ -110,15 +109,6 @@ void main() {
       expect(q['folder'], '3');
       expect(q['path'], isNotEmpty); // path component present
       expect(recorded.single.uri.path, '/api/v1/files');
-    });
-
-    test('gateway mode appends XTransformPort to every URL', () async {
-      respondWithJson = '{"status":"ok","dbOk":true}';
-      await apiFor(viaGateway: true).getHealth();
-      expect(
-        recorded.single.uri.queryParameters['XTransformPort'],
-        '${server.port}',
-      );
     });
 
     test('bearer token is attached when configured', () async {

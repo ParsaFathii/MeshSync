@@ -7,7 +7,7 @@ locate the repository root themselves.
 | Script | Purpose |
 | --- | --- |
 | `run-agents.sh` | Start (or `--stop`) two local agents mesh-alpha (API 3040 / peer 4040) and mesh-beta (API 3041 / peer 4041) with state, logs and PID files under `.runtime/`; idempotent; `--native-path` optional (auto-detected from `native/cpp/bin/meshsync-native`). |
-| `build-all.sh` | Build the Go agent into `agent/bin/meshsync-agent` and the native worker via `make -C native/cpp`; prints the artifact list with sizes. Uses `/home/z/opt/go/bin/go` if present, else `go` from PATH. |
+| `build-all.sh` | Build the Go agent into `agent/bin/meshsync-agent` and the native worker via `make -C native/cpp`; prints the artifact list with sizes. Uses `$GO_BIN` if set, else `go` from PATH. |
 | `gen-checksums.sh` | Emit `SHA256SUMS` lines for given files (`gen-checksums.sh FILE... > SHA256SUMS`, double-read verification) or verify an existing file (`--check SHA256SUMS`). |
 | `gen-sbom.sh` | Generate a CycloneDX 1.5 JSON SBOM from the real manifests (`agent/go.mod`, `package.json`) — no network, no invented entries; stdout or file argument; requires `jq`. |
 | `validate-release.sh` | Local pre-release gate: Go vet+test, native `make test`, web lint, Flutter analyze+test — each guarded (WARN + skip when the tool/component is absent), any executed failure exits non-zero. |
